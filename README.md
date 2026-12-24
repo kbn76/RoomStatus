@@ -20,7 +20,7 @@ npm install
 npm run start
 ```
 
-Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `EXPO_PUBLIC_WEB_APP_URL` in `mobile/.env`. The web URL should be the deployed web app origin, for example `https://rooms.example.com` (no trailing slash). Start an Android emulator or connect an Android device, then select it from the Expo CLI. QR print uses the Android system print dialog; an installed print service is needed to send the job to a printer.
+Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `EXPO_PUBLIC_WEB_APP_URL` in `mobile/.env`. The web URL is `https://room-status-beige.vercel.app` (no trailing slash). Start an Android emulator or connect an Android device, then select it from the Expo CLI. QR print uses the Android system print dialog; an installed print service is needed to send the job to a printer.
 
 ### Build an APK with GitHub Actions
 
