@@ -33,11 +33,13 @@ create policy "Users can delete their own rooms"
   to authenticated
   using ((select auth.uid()) = user_id);
 
-revoke all on public.rooms from anon, authenticated;
-grant select (id, name, status, updated_at) on public.rooms to anon, authenticated;
-grant insert (user_id, name, status) on public.rooms to authenticated;
-grant update (name, status, updated_at) on public.rooms to authenticated;
-grant delete on public.rooms to authenticated;
+grant usage on schema public to anon, authenticated;
+revoke all on table public.rooms from anon, authenticated;
+
+grant select (id, name, status, updated_at) on table public.rooms to anon, authenticated;
+grant insert (id, user_id, name, status, updated_at) on table public.rooms to authenticated;
+grant update (name, status, updated_at) on table public.rooms to authenticated;
+grant delete on table public.rooms to authenticated;
 
 do $$
 begin
