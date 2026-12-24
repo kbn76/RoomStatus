@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Route, Routes, useParams } from 'react-router-dom';
 import { getStatusOption } from '../../shared/statuses';
 import { configError, supabase } from './lib/supabase';
+import Dashboard from './Dashboard';
 
 type RoomDisplay = {
   id: string;
@@ -81,7 +83,7 @@ function RoomPage() {
         <p className="eyebrow">CURRENT ROOM</p>
         <h1>{room.name}</h1>
         <div className="divider"><span /></div>
-        <div className="status-block" style={{ '--status-color': option.color } as React.CSSProperties}>
+        <div className="status-block" style={{ '--status-color': option.color } as CSSProperties}>
           <div className="status-icon" aria-hidden="true">{iconGlyph(option.icon)}</div>
           <p className="status-label">{room.status}</p>
           <p className="status-caption">CURRENT STATUS</p>
@@ -124,5 +126,10 @@ function iconGlyph(icon: string) {
 }
 
 export default function App() {
-  return <Routes><Route path="/room/:id" element={<RoomPage />} /><Route path="*" element={<main className="screen"><StateView icon="QR" title="Room link required" detail="Open a room's QR code to view its live status." /></main>} /></Routes>;
+  return (
+    <Routes>
+      <Route path="/room/:id" element={<RoomPage />} />
+      <Route path="*" element={<Dashboard />} />
+    </Routes>
+  );
 }

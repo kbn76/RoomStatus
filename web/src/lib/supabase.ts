@@ -9,5 +9,5 @@ export const configError = !SUPABASE_URL || !SUPABASE_ANON_KEY
 export const supabase = configError
   ? null
   : createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false },
+      auth: { persistSession: true, autoRefreshToken: true },
     });
