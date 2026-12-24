@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { getStatusOption, nextStatus, STATUSES, type RoomStatus } from '../../shared/statuses';
+import { getStatusOption, nextSelectedStatus, STATUSES, type RoomStatus } from '../../shared/statuses';
 import { configError, supabase } from './lib/supabase';
 
 type Room = {
@@ -9,6 +9,7 @@ type Room = {
   user_id: string;
   name: string;
   status: RoomStatus;
+  status_options: RoomStatus[];
   updated_at: string;
 };
 
@@ -88,6 +89,7 @@ function Workspace() {
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const [status, setStatus] = useState<RoomStatus>('Available');
+  const [selectedStatuses, setSelectedStatuses] = useState<RoomStatus[]>(STATUSES.map((option) => option.label));
   const [qrRoom, setQrRoom] = useState<Room | null>(null);
 
   useEffect(() => {
@@ -98,7 +100,7 @@ function Workspace() {
     async function loadRooms(userId: string) {
       const { data, error: loadError } = await client
         .from('rooms')
-        .select('id,user_id,name,status,updated_at')
+        .select('id,user_id,name,status,status_options,updated_at')
         .eq('user_id', userId)
         .order('updated_at', { ascending: false });
       if (!active) return;
@@ -130,21 +132,25 @@ function Workspace() {
     if (!user) return;
     const { data, error: createError } = await supabase
       .from('rooms')
-      .insert({ user_id: user.id, name: name.trim(), status })
-      .select('id,user_id,name,status,updated_at')
+      .insert({ user_id: user.id, name: name.trim(), status, status_options: selectedStatuses })
+      .select('id,user_id,name,status,status_options,updated_at')
       .single();
     if (createError) setError(createError.message);
     else {
       setRooms((current) => [data as Room, ...current]);
       setName('');
       setStatus('Available');
+      setSelectedStatuses(STATUSES.map((option) => option.label));
       setCreating(false);
     }
   }
 
   async function changeStatus(room: Room) {
     if (!supabase) return;
-    const next = nextStatus(room.status);
+    const availableStatuses = room.status_options?.length
+      ? room.status_options
+      : STATUSES.map((option) => option.label);
+    const next = nextSelectedStatus(room.status, availableStatuses);
     setRooms((current) => current.map((item) => item.id === room.id
       ? { ...item, status: next, updated_at: new Date().toISOString() }
       : item));
@@ -204,8 +210,20 @@ function Workspace() {
             <div className="modal-heading"><div><p className="eyebrow">NEW ROOM</p><h2>Create room</h2></div><button type="button" className="icon-button" onClick={() => setCreating(false)}>×</button></div>
             <label className="field-label" htmlFor="room-name">ROOM NAME</label>
             <input id="room-name" className="text-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Studio 04" required />
-            <label className="field-label">INITIAL STATUS</label>
-            <div className="status-options">{STATUSES.map((option) => <button type="button" key={option.label} className={status === option.label ? 'status-option selected' : 'status-option'} onClick={() => setStatus(option.label)} style={{ '--status-color': option.color } as CSSProperties}><span>{iconGlyph(option.icon)}</span>{option.label}</button>)}</div>
+            <label className="field-label">AVAILABLE STATUSES</label>
+            <div className="status-options">{STATUSES.map((option) => {
+              const selected = selectedStatuses.includes(option.label);
+              return <button type="button" aria-pressed={selected} key={option.label} className={selected ? 'status-option selected' : 'status-option'} onClick={() => {
+                if (selected && selectedStatuses.length === 1) return;
+                setSelectedStatuses((current) => selected ? current.filter((label) => label !== option.label) : STATUSES.filter((candidate) => [...current, option.label].includes(candidate.label)).map((candidate) => candidate.label));
+                if (selected && status === option.label) setStatus(selectedStatuses.find((label) => label !== option.label) ?? 'Available');
+              }} style={{ '--status-color': option.color } as CSSProperties}><span>{iconGlyph(option.icon)}</span>{option.label}<b>{selected ? '✓' : '+'}</b></button>;
+            })}</div>
+            <label className="field-label">STARTING STATUS</label>
+            <div className="status-options">{selectedStatuses.map((label) => {
+              const option = getStatusOption(label);
+              return <button type="button" key={label} className={status === label ? 'status-option selected' : 'status-option'} onClick={() => setStatus(label)} style={{ '--status-color': option.color } as CSSProperties}><span>{iconGlyph(option.icon)}</span>{label}</button>;
+            })}</div>
             <button className="primary-button wide" type="submit">Create room</button>
           </form>
         </div>

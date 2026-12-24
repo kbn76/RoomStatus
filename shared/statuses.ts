@@ -16,3 +16,9 @@ export function nextStatus(status: RoomStatus): RoomStatus {
   const index = STATUSES.findIndex((option) => option.label === status);
   return STATUSES[(index + 1) % STATUSES.length].label;
 }
+
+export function nextSelectedStatus(status: RoomStatus, selected: readonly RoomStatus[]): RoomStatus {
+  if (selected.length === 0) return status;
+  const index = selected.indexOf(status);
+  return selected[(index + 1) % selected.length] ?? selected[0];
+}
