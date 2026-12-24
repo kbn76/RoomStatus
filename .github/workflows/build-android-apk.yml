@@ -38,8 +38,16 @@ jobs:
       - name: Check required app configuration
         shell: bash
         run: |
-          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" || -z "$EXPO_PUBLIC_WEB_APP_URL" ]]; then
-            echo "Configure SUPABASE_URL, SUPABASE_ANON_KEY, and EXPO_PUBLIC_WEB_APP_URL as repository Actions secrets."
+          missing=0
+          for secret_name in SUPABASE_URL SUPABASE_ANON_KEY EXPO_PUBLIC_WEB_APP_URL; do
+            if [[ -z "${!secret_name}" ]]; then
+              echo "::error title=Missing Actions secret::$secret_name is not available to this workflow run."
+              missing=1
+            fi
+          done
+
+          if [[ "$missing" == "1" ]]; then
+            echo "Add the missing names under Settings > Secrets and variables > Actions > Repository secrets."
             exit 1
           fi
 
