@@ -1,5 +1,10 @@
 {
+  "framework": null,
+  "buildCommand": "npm run build --prefix web",
+  "outputDirectory": "web/dist",
+  "installCommand": "npm install --prefix web",
   "rewrites": [
+    { "source": "/room/:id", "destination": "/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
