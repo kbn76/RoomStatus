@@ -236,12 +236,36 @@ function Workspace() {
 function QRModal({ room, onClose }: { room: Room; onClose: () => void }) {
   const url = `${window.location.origin}/room/${room.id}`;
   const printQr = () => {
-    const popup = window.open('', '_blank', 'width=720,height=900');
-    if (!popup) return;
     const svg = document.querySelector(`[data-qr-room="${room.id}"]`)?.outerHTML ?? '';
-    popup.document.write(`<!doctype html><html><head><title>${escapeHtml(room.name)}</title><style>body{font-family:Arial;text-align:center;padding:48px}h1{margin:24px 0 8px}.status{color:${getStatusOption(room.status).color};font-weight:700}svg{width:280px;height:280px}</style></head><body><h1>${escapeHtml(room.name)}</h1><p class="status">${escapeHtml(room.status)}</p>${svg}<p>Scan to view this room's live status.</p></body></html>`);
-    popup.document.close();
-    popup.onload = () => popup.print();
+    if (!svg) return;
+
+    const frame = document.createElement('iframe');
+    frame.title = `Print QR for ${room.name}`;
+    frame.style.position = 'fixed';
+    frame.style.right = '0';
+    frame.style.bottom = '0';
+    frame.style.width = '1px';
+    frame.style.height = '1px';
+    frame.style.border = '0';
+    frame.style.opacity = '0';
+    document.body.appendChild(frame);
+
+    const frameWindow = frame.contentWindow;
+    const frameDocument = frame.contentDocument ?? frameWindow?.document;
+    if (!frameWindow || !frameDocument) {
+      frame.remove();
+      return;
+    }
+
+    frameDocument.open();
+    frameDocument.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(room.name)} QR</title><style>@page{size:auto;margin:16mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#111}.sheet{min-height:170mm;display:flex;flex-direction:column;align-items:center;justify-content:center}h1{margin:0 0 10px;font-size:30px}.status{margin:0 0 18px;color:${getStatusOption(room.status).color};font-size:20px;font-weight:700}svg{width:280px;height:280px;margin:8px 0}p{margin:14px 0 0;color:#555;font-size:15px}.url{margin-top:10px;color:#777;font-size:11px;word-break:break-all}</style></head><body><main class="sheet"><h1>${escapeHtml(room.name)}</h1><p class="status">${escapeHtml(room.status)}</p>${svg}<p>Scan to view this room's live status.</p><p class="url">${escapeHtml(url)}</p></main></body></html>`);
+    frameDocument.close();
+
+    frame.onload = () => {
+      frameWindow.focus();
+      frameWindow.print();
+      window.setTimeout(() => frame.remove(), 1000);
+    };
   };
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
