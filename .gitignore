@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+*.tsbuildinfo
+mobile/dist/
+mobile/.expo/
+mobile/android/
+mobile/ios/
+.env
+**/.env
